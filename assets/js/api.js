@@ -33,6 +33,13 @@ const DemoData = {
     if (action === 'me') return this.users[0];
     if (action === 'users.list') return this.users;
     if (action === 'dashboard.summary') return this.dashboard();
+    if (action === 'beneficiaries.list') { const rows = [
+      { Beneficiary_ID: 'BEN-000001', Full_Name: 'Muhammad Aslam', Father_Husband_Name: 'Abdul Karim', CNIC: '41301-1234567-1', Contact_Number: '03001234567', Province: 'Sindh', District: 'Hyderabad', City: 'Qasimabad', Address: 'Street 4', Family_Size: 6, Occupation: 'Labour', Monthly_Income: 18000, Registration_Date: '2026-11-02', Registration_Source: 'Office', Status: 'Active', Remarks: '', Has_Documents: true },
+      { Beneficiary_ID: 'BEN-000002', Full_Name: 'Bibi Fatima', Father_Husband_Name: 'Noor Muhammad', CNIC: '41302-7654321-2', Contact_Number: '03111234567', Province: 'Sindh', District: 'Matiari', City: 'Hala', Address: 'Near school', Family_Size: 4, Occupation: 'Housewife', Monthly_Income: 0, Registration_Date: '2026-11-15', Registration_Source: 'Referral', Status: 'Active', Remarks: '', Has_Documents: false }];
+      return { total: 2, page: 1, pageSize: 25, districts: ['Hyderabad', 'Matiari'], rows }; }
+    if (action === 'beneficiaries.get') return (await this.handle('beneficiaries.list')).rows[0];
+    if (action === 'beneficiaries.listDocuments') return [{ id: 'demo1', name: 'CNIC Copy - 20261102 - cnic.png', mimeType: 'image/png', size: 120000, created: '2026-11-02 10:00' }];
+    if (action === 'beneficiaries.checkCnic') return { valid: true, exists: false };
     if (action === 'requestPasswordCode') return { sentTo: 'ad***@gmail.com', expiresInMinutes: 10 };
     return { demo: true };
   },

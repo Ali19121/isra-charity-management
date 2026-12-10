@@ -9,9 +9,9 @@ const UI = {
     const t = document.createElement('div'); t.className = 'toast ' + (type === 'ok' ? 'ok' : type === 'err' ? 'err' : '');
     t.textContent = msg; $('#toasts').appendChild(t); setTimeout(() => t.remove(), 4500);
   },
-  modal({ title, body, okText = 'Save', cancelText = 'Cancel', onOk, hideFooter = false }) {
+  modal({ title, body, okText = 'Save', cancelText = 'Cancel', onOk, hideFooter = false, wide = false }) {
     const back = document.createElement('div'); back.className = 'modal-back';
-    back.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><div class="modal-h"><h3>${esc(title)}</h3>
+    back.innerHTML = `<div class="modal${wide ? ' wide' : ''}" role="dialog" aria-modal="true"><div class="modal-h"><h3>${esc(title)}</h3>
       <button class="icon-btn" data-x aria-label="Close"><i data-lucide="x"></i></button></div>
       <div class="modal-b">${body}<div class="form-error d-none" data-err></div></div>
       ${hideFooter ? '' : `<div class="modal-f"><button class="btn btn-light" data-x>${esc(cancelText)}</button><button class="btn btn-primary" data-ok>${esc(okText)}</button></div>`}</div>`;
@@ -38,8 +38,7 @@ const UI = {
 
 const NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard', roles: ['Admin', 'Data Entry', 'Accounts', 'Management'], sub: 'Overview of funds and assistance' },
-  { id: 'beneficiaries', label: 'Beneficiaries', icon: 'users', roles: ['Admin', 'Data Entry', 'Accounts', 'Management'], soon: 5, sub: 'Registration and records',
-    todo: ['Register beneficiaries with CNIC duplicate check', 'Private document upload', 'Search and filters'] },
+  { id: 'beneficiaries', label: 'Beneficiaries', icon: 'users', roles: ['Admin', 'Data Entry', 'Accounts', 'Management'], sub: 'Registration, records and documents' },
   { id: 'assistance', label: 'Charity Assistance', icon: 'hand-heart', roles: ['Admin', 'Data Entry', 'Accounts', 'Management'], soon: 6, sub: 'Assistance cases',
     todo: ['Create and track assistance cases', 'Category-wise records', 'Verification workflow'] },
   { id: 'funds', label: 'Funds & Allocation', icon: 'wallet', roles: ['Admin', 'Accounts', 'Management'], soon: 7, sub: 'Monthly allocation and releases',
