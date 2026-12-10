@@ -1,7 +1,7 @@
 /* api.js - Phase 4. Paste your Apps Script /exec URL below (a public endpoint, not a secret).
    While API_URL is still the placeholder the app runs in DEMO MODE with sample data (no backend, nothing saved).
    POST uses text/plain so the browser sends a "simple request" (no CORS preflight). */
-const CONFIG = { API_URL: 'PASTE_YOUR_WEB_APP_EXEC_URL_HERE' };
+const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbw0XVjENaSq99q-XdP5PZDaNQ7TBugmLXXxgYMaU35Y6CYJbfAL7m8hw2_UM-segUM8ng/exec' };
 const DEMO = CONFIG.API_URL.indexOf('PASTE_') === 0;
 
 const API = {
