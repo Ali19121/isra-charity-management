@@ -87,13 +87,15 @@ App.register('assistance', (() => {
     if (editable) acts.push(`<button class="btn btn-light" data-act="edit"><i data-lucide="pencil"></i> Edit</button>`);
     if (canCreate() && c.Case_Status === 'Draft' && (isAdmin() || mine)) acts.push(`<button class="btn btn-primary" data-act="submit"><i data-lucide="send"></i> Submit for approval</button>`);
     if (canDecide() && c.Case_Status === 'Submitted') acts.push(`<button class="btn btn-primary" data-act="approve"><i data-lucide="check-circle"></i> Approve</button><button class="btn btn-danger" data-act="reject"><i data-lucide="x-circle"></i> Reject</button>`);
+    if (canDecide() && c.Case_Status === 'Approved') acts.push(`<button class="btn btn-primary" data-act="pay"><i data-lucide="banknote"></i> Record payment</button>`);
+    if (isAdmin() && c.Case_Status === 'Disbursed') acts.push(`<button class="btn btn-danger" data-act="revpay"><i data-lucide="undo-2"></i> Reverse payment</button>`);
     if (isAdmin() && ['Approved', 'Rejected'].includes(c.Case_Status) && !Number(c.Disbursed_Amount)) acts.push(`<button class="btn btn-light" data-act="reopen"><i data-lucide="undo-2"></i> Reopen</button>`);
     const m = UI.modal({ title: `${c.Assistance_ID} · ${c.Beneficiary_Name}`, wide: true, hideFooter: true, body: `
       <div style="margin-bottom:12px">${badge(c.Case_Status)} ${badge(c.Verification_Status, vcls)}</div>
       <dl class="kv">${row('Beneficiary', c.Beneficiary_Name + ' (' + c.Beneficiary_ID + ')')}${row('Contact', c.Beneficiary_Contact)}${row('Location', c.Beneficiary_Location)}
         ${row('Category', c.Category_Name)}${row('Application date', c.Application_Date)}${row('Description', c.Assistance_Description)}
         ${row('Requested', 'PKR ' + fmtPKR(c.Requested_Amount))}${row('Approved', Number(c.Approved_Amount) ? 'PKR ' + fmtPKR(c.Approved_Amount) : '')}
-        ${row('Paid so far', Number(c.Disbursed_Amount) ? 'PKR ' + fmtPKR(c.Disbursed_Amount) : 'Nothing paid yet')}${row('Verified by', c.Verified_By ? c.Verified_By + ' on ' + c.Verified_At : '')}${row('Remarks', c.Remarks)}</dl>
+        ${row('Paid so far', Number(c.Disbursed_Amount) ? 'PKR ' + fmtPKR(c.Disbursed_Amount) : 'Nothing paid yet')}${row('Paid by', c.Paid_By_Custodian ? c.Paid_By_Custodian + ' · ' + c.Payment_Method + ' · ' + c.Payment_Date : '')}${row('Verified by', c.Verified_By ? c.Verified_By + ' on ' + c.Verified_At : '')}${row('Remarks', c.Remarks)}</dl>
       ${(c.History || []).length ? '<div class="sec-title"><i data-lucide="history"></i> History</div>' + c.History.map(h => `<div class="hist"><b>${esc(h.type)}: ${esc(h.status)}</b> · ${esc(h.by)} · ${esc(h.date)}${h.remarks ? '<br>' + esc(h.remarks) : ''}</div>`).join('') : ''}
       ${acts.length ? `<div class="act-bar">${acts.join('')}</div>` : ''}` });
     icons();
@@ -106,6 +108,14 @@ App.register('assistance', (() => {
             <label class="fld"><span>Note (optional)</span><textarea id="tx" maxlength="300"></textarea></label>`, onOk: async api => {
             await API.call('assistance.approve', { Assistance_ID: id, Approved_Amount: Number($('#apAmt').value), Remarks: $('#tx').value }); api.close(); UI.toast('Approved.', 'ok'); await load(); } }); }
         else if (a === 'reject') { m.close(); askText('Reject ' + id, 'Reason (required)', 'Reject', async (t, api) => { await API.call('assistance.reject', { Assistance_ID: id, Remarks: t }); api.close(); UI.toast('Rejected.', 'ok'); await load(); }); }
+        else if (a === 'pay') { m.close(); const bal = await API.call('cash.balances');
+          UI.modal({ title: 'Record payment ' + id, okText: 'Record payment', body: `<p style="margin-top:0">Amount to pay: <b>PKR ${fmtPKR(c.Approved_Amount)}</b> (the approved amount)</p>
+            <label class="fld"><span>Paid by</span><select id="pBy">${bal.custodians.map(x => `<option value="${esc(x.name)}">${esc(x.name)} (PKR ${fmtPKR(x.balance)} available)</option>`).join('')}</select></label>
+            <label class="fld"><span>Method</span><select id="pMeth"><option>Cash</option><option>Bank Transfer</option><option>Cheque</option><option>Mobile Wallet</option></select></label>
+            <label class="fld"><span>Payment date</span><input id="pDate" type="date" max="${today()}" value="${today()}"></label>`, onOk: async api => {
+            await API.call('assistance.pay', { Assistance_ID: id, Paid_By_Custodian: $('#pBy').value, Payment_Method: $('#pMeth').value, Payment_Date: $('#pDate').value });
+            api.close(); UI.toast('Payment recorded.', 'ok'); await load(); } }); }
+        else if (a === 'revpay') { m.close(); askText('Reverse payment ' + id, 'Reason (required)', 'Reverse payment', async (t, api) => { await API.call('assistance.reversePayment', { Assistance_ID: id, Remarks: t }); api.close(); UI.toast('Payment reversed.', 'ok'); await load(); }); }
         else if (a === 'reopen') { m.close(); askText('Reopen ' + id, 'Reason (required)', 'Reopen', async (t, api) => { await API.call('assistance.reopen', { Assistance_ID: id, Remarks: t }); api.close(); UI.toast('Reopened as Submitted.', 'ok'); await load(); }); }
       } catch (err) { UI.toast(err.message, 'err'); }
     });

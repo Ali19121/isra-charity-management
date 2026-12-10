@@ -1,7 +1,7 @@
 /* api.js - Phase 4. Paste your Apps Script /exec URL below (a public endpoint, not a secret).
    While API_URL is still the placeholder the app runs in DEMO MODE with sample data (no backend, nothing saved).
    POST uses text/plain so the browser sends a "simple request" (no CORS preflight). */
-const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbw0XVjENaSq99q-XdP5PZDaNQ7TBugmLXXxgYMaU35Y6CYJbfAL7m8hw2_UM-segUM8ng/exec' };
+const CONFIG = { API_URL: 'PASTE_YOUR_WEB_APP_EXEC_URL_HERE' };
 const DEMO = CONFIG.API_URL.indexOf('PASTE_') === 0;
 
 const API = {
@@ -46,6 +46,12 @@ const DemoData = {
       { Assistance_ID: 'AST-000002', Application_Date: '2026-12-05', Beneficiary_ID: 'BEN-000002', Beneficiary_Name: 'Bibi Fatima', Category_ID: 'CAT-005', Category_Name: 'Medical Assistance', Assistance_Description: 'Eye operation support', Requested_Amount: 25000, Approved_Amount: 0, Disbursed_Amount: 0, Case_Status: 'Submitted', Verification_Status: 'Pending', Created_By: 'USR-0003', Remarks: '' }];
       return { total: 2, page: 1, pageSize: 25, counts: { All: 2, Draft: 0, Submitted: 1, Approved: 1, Rejected: 0, Disbursed: 0, Closed: 0 }, rows }; }
     if (action === 'assistance.get') return Object.assign((await this.handle('assistance.list')).rows[1], { Beneficiary_Contact: '03111234567', Beneficiary_Location: 'Hala, Matiari', History: [] });
+    if (action === 'funds.list') return { defaultAmount: 800000, summary: { approvedTotal: 800000, releasedTotal: 600000, withAccounts: 200000 }, rows: [
+      { Allocation_ID: 'ALC-000001', Financial_Month: '2026-12', Allocation_Date: '2026-12-01', Approved_Amount: 800000, Approved_By: 'President', Approval_Reference: 'PRES/2026/114', Approval_Status: 'Approved', Released: 600000, Remaining: 200000, Remarks: '' }] };
+    if (action === 'cash.balances') return { custodians: [{ key: 'acc', name: 'Accounts', balance: 200000, note: 'Approved allocations not yet released' }, { key: 'peyar', name: 'Peyar Ali', balance: 420000, note: 'Cash in hand' }, { key: 'dr', name: 'Dr. Mehmood Mughal', balance: 180000, note: 'Cash in hand (advance)' }], outstandingAdvances: 180000, approvedTotal: 800000, releasedTotal: 600000, spentTotal: 0 };
+    if (action === 'cash.list') return { total: 2, page: 1, pageSize: 25, rows: [
+      { Transaction_ID: 'TXN-000002', Transaction_Date: '2026-12-03', Transaction_Type: 'Advance Issued', From_Custodian: 'Peyar Ali', To_Custodian: 'Dr. Mehmood Mughal', Amount: 180000, Reference_Number: 'ADV-1', Description: '', Transaction_Status: 'Pending', Entered_By: 'USR-0002' },
+      { Transaction_ID: 'TXN-000001', Transaction_Date: '2026-12-02', Transaction_Type: 'Fund Release', From_Custodian: 'Accounts', To_Custodian: 'Peyar Ali', Amount: 600000, Reference_Number: 'REL-1', Description: '', Transaction_Status: 'Verified', Entered_By: 'USR-0002' }] };
     if (action === 'requestPasswordCode') return { sentTo: 'ad***@gmail.com', expiresInMinutes: 10 };
     return { demo: true };
   },
