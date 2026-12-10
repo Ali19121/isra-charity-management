@@ -39,8 +39,7 @@ const UI = {
 const NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard', roles: ['Admin', 'Data Entry', 'Accounts', 'Management'], sub: 'Overview of funds and assistance' },
   { id: 'beneficiaries', label: 'Beneficiaries', icon: 'users', roles: ['Admin', 'Data Entry', 'Accounts', 'Management'], sub: 'Registration, records and documents' },
-  { id: 'assistance', label: 'Charity Assistance', icon: 'hand-heart', roles: ['Admin', 'Data Entry', 'Accounts', 'Management'], soon: 6, sub: 'Assistance cases',
-    todo: ['Create and track assistance cases', 'Category-wise records', 'Verification workflow'] },
+  { id: 'assistance', label: 'Charity Assistance', icon: 'hand-heart', roles: ['Admin', 'Data Entry', 'Accounts', 'Management'], sub: 'Cases, approval and categories' },
   { id: 'funds', label: 'Funds & Allocation', icon: 'wallet', roles: ['Admin', 'Accounts', 'Management'], soon: 7, sub: 'Monthly allocation and releases',
     todo: ['President-approved monthly allocation', 'Fund release records'] },
   { id: 'cash', label: 'Cash & Custodians', icon: 'banknote', roles: ['Admin', 'Accounts', 'Management'], soon: 7, sub: 'Cash custody, advances and returns',

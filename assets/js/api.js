@@ -40,6 +40,12 @@ const DemoData = {
     if (action === 'beneficiaries.get') return (await this.handle('beneficiaries.list')).rows[0];
     if (action === 'beneficiaries.listDocuments') return [{ id: 'demo1', name: 'CNIC Copy - 20261102 - cnic.png', mimeType: 'image/png', size: 120000, created: '2026-11-02 10:00' }];
     if (action === 'beneficiaries.checkCnic') return { valid: true, exists: false };
+    if (action === 'categories.list') return [{ Category_ID: 'CAT-001', Category_Name: 'Ration Assistance', Status: 'Active', Description: '' }, { Category_ID: 'CAT-005', Category_Name: 'Medical Assistance', Status: 'Active', Description: '' }];
+    if (action === 'assistance.list') { const rows = [
+      { Assistance_ID: 'AST-000001', Application_Date: '2026-12-01', Beneficiary_ID: 'BEN-000001', Beneficiary_Name: 'Muhammad Aslam', Category_ID: 'CAT-001', Category_Name: 'Ration Assistance', Assistance_Description: 'Monthly ration', Requested_Amount: 8000, Approved_Amount: 8000, Disbursed_Amount: 0, Case_Status: 'Approved', Verification_Status: 'Verified', Created_By: 'USR-0003', Remarks: '' },
+      { Assistance_ID: 'AST-000002', Application_Date: '2026-12-05', Beneficiary_ID: 'BEN-000002', Beneficiary_Name: 'Bibi Fatima', Category_ID: 'CAT-005', Category_Name: 'Medical Assistance', Assistance_Description: 'Eye operation support', Requested_Amount: 25000, Approved_Amount: 0, Disbursed_Amount: 0, Case_Status: 'Submitted', Verification_Status: 'Pending', Created_By: 'USR-0003', Remarks: '' }];
+      return { total: 2, page: 1, pageSize: 25, counts: { All: 2, Draft: 0, Submitted: 1, Approved: 1, Rejected: 0, Disbursed: 0, Closed: 0 }, rows }; }
+    if (action === 'assistance.get') return Object.assign((await this.handle('assistance.list')).rows[1], { Beneficiary_Contact: '03111234567', Beneficiary_Location: 'Hala, Matiari', History: [] });
     if (action === 'requestPasswordCode') return { sentTo: 'ad***@gmail.com', expiresInMinutes: 10 };
     return { demo: true };
   },
