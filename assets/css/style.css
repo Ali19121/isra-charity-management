@@ -154,3 +154,22 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 @keyframes shimmer{0%{background-position:100% 0}100%{background-position:0 0}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Phase 5 ---------- */
+.modal.wide{width:min(880px,100%)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.grid2 .full{grid-column:1/-1}
+.fld textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit;resize:vertical;min-height:64px}
+.fld textarea:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 4px rgba(30,58,138,.12)}
+.fld input[readonly]{background:#f1f5f9;color:#64748b}
+.hint{font-size:12px;margin-top:5px}.hint.warn{color:#b45309;font-weight:600}.hint.good{color:#166534}
+.searchbar{position:relative;flex:1;min-width:220px}.searchbar input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px 11px 40px;font:inherit;background:#fff}
+.searchbar input:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 4px rgba(30,58,138,.12)}
+.searchbar [data-lucide]{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.pager{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;font-size:13px;color:var(--muted);flex-wrap:wrap;gap:8px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;font-size:13.5px}.kv dt{color:var(--muted);font-weight:600}.kv dd{margin:0;word-break:break-word}
+.sec-title{font-size:13px;font-weight:800;color:var(--navy);letter-spacing:.04em;text-transform:uppercase;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+.doc-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-size:13px}
+.doc-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upload-box{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:14px;padding:12px}
+.upload-box .fld{margin:0;flex:1;min-width:150px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
