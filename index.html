@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ISRA CHARITY MANAGEMENT SYSTEM</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="assets/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+
+<!-- ============ LOGIN (cinematic camera-style) ============ -->
+<section id="loginView" class="login-stage">
+  <div class="login-bg"></div>
+  <div class="login-watermark"><img src="assets/images/logo.png" alt=""></div>
+  <div class="login-vignette"></div>
+  <div class="hud hud-tl">ISRA ISLAMIC FOUNDATION</div>
+  <div class="hud hud-tr"><span class="rec-dot"></span> SECURE SESSION</div>
+  <div class="hud hud-bl">CHARITY • FUNDS • TRUST</div>
+  <div class="hud hud-br" id="hudClock">--:--</div>
+
+  <div class="viewfinder">
+    <i class="vf vf-tl"></i><i class="vf vf-tr"></i><i class="vf vf-bl"></i><i class="vf vf-br"></i>
+    <div class="login-card">
+      <div class="focus-ring"><div class="logo-badge lg"><img src="assets/images/logo.png" alt="Isra Islamic Foundation"></div></div>
+      <h1>ISRA CHARITY<br>MANAGEMENT SYSTEM</h1>
+      <p class="sub">Sign in to continue</p>
+      <div id="demoBanner" class="demo-banner d-none">DEMO MODE: sample data, any password works</div>
+      <form id="loginForm" autocomplete="on" novalidate>
+        <label class="fld"><span>Email</span>
+          <input type="email" id="loginEmail" autocomplete="username" placeholder="you@gmail.com" required>
+        </label>
+        <label class="fld"><span>Password</span>
+          <div class="pw-wrap">
+            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Your password" required>
+            <button type="button" id="pwToggle" class="pw-eye" aria-label="Show password"><i data-lucide="eye"></i></button>
+          </div>
+        </label>
+        <div id="loginError" class="form-error d-none" role="alert"></div>
+        <button type="submit" id="loginBtn" class="btn-gold"><span class="btn-label">Sign in</span><span class="spinner d-none"></span></button>
+      </form>
+      <p class="fine">Authorized personnel only. Accounts are created by the Administrator.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APP SHELL ============ -->
+<div id="appView" class="app d-none">
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <div class="logo-badge"><img src="assets/images/logo-small.png" alt="IIF"></div>
+      <div class="brand-text"><b>ISRA CHARITY</b><small>Management System</small></div>
+    </div>
+    <nav id="nav" class="nav-list"></nav>
+    <div class="side-foot">
+      <div class="me-card">
+        <div class="avatar" id="meAvatar">A</div>
+        <div class="me-meta"><b id="meName">User</b><small id="meRole">Role</small></div>
+      </div>
+      <button id="btnLogout" class="btn-ghost"><i data-lucide="log-out"></i> Sign out</button>
+    </div>
+  </aside>
+  <div id="scrim" class="scrim"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button id="btnMenu" class="icon-btn only-mobile" aria-label="Menu"><i data-lucide="menu"></i></button>
+      <div><h2 id="pageTitle">Dashboard</h2><small id="pageSub" class="muted"></small></div>
+      <div class="top-actions">
+        <span id="clock" class="chip">--</span>
+        <button id="btnMyPassword" class="icon-btn d-none" title="Change my password"><i data-lucide="key-round"></i></button>
+      </div>
+    </header>
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="modalRoot"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="assets/js/users.js"></script>
+<script>App.start();</script>
+</body>
+</html>
