@@ -1,0 +1,21 @@
+/* responsive.css - tablet / mobile */
+@media (max-width:1100px){
+  .span-8,.span-6,.span-4{grid-column:span 12}
+}
+@media (max-width:991px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-105%);transition:transform .35s var(--ease);box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:none}
+  .scrim.show{display:block;position:fixed;inset:0;background:rgba(8,19,50,.5);z-index:35}
+  .topbar{padding:12px 16px}.view{padding:16px 14px 40px}
+  .only-mobile{display:grid}
+}
+@media (min-width:992px){.only-mobile{display:none!important}}
+@media (max-width:575px){
+  .kpi-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi-val{font-size:18px}.kpi{padding:14px}
+  .chart-box{height:240px}
+  .hud-tl,.hud-bl{display:none}
+  .viewfinder{padding:20px}
+  .filters .fld{min-width:100%}
+  #clock{display:none}
+}
