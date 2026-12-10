@@ -187,3 +187,13 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .act-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .hist{font-size:12.5px;border-left:3px solid var(--gold);padding:2px 0 2px 10px;margin-bottom:8px;color:#475569}
 .num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- Phase 7 ---------- */
+.bar{height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden;min-width:110px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--navy),#3b82f6);border-radius:99px;transition:width .8s var(--ease)}
+.cust-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-bottom:18px}
+.cust{position:relative;overflow:hidden}.cust .who{font-weight:800;color:var(--navy);font-size:15px}.cust .amt{font-size:26px;font-weight:800;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.cust .amt.neg{color:var(--bad)}.cust small{color:var(--muted)}
+.cust::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--gold)}
+.rev td{color:#94a3b8}.rev td.num,.rev td.amt{text-decoration:line-through}
+.b-ty{background:#e0e7ff;color:#3730a3}
+.tbtn{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
