@@ -173,3 +173,17 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .upload-box{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:14px;padding:12px}
 .upload-box .fld{margin:0;flex:1;min-width:150px}
 @media(max-width:600px){.grid2{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
+
+/* ---------- Phase 6 ---------- */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;color:#475569;cursor:pointer;transition:.2s var(--ease)}
+.tab:hover{transform:scale(1.05)}.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tab small{margin-left:6px;opacity:.75}
+.b-warn{background:#fef3c7;color:#92400e}.b-info{background:#dbeafe;color:#1e40af}
+.picker{position:relative}.picker-list{border:1px solid var(--line);border-radius:12px;margin-top:6px;max-height:210px;overflow:auto;background:#fff}
+.picker-item{padding:9px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--line)}.picker-item:last-child{border:0}.picker-item:hover{background:#f1f5f9}
+.chosen{display:flex;align-items:center;gap:8px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:9px 12px;font-size:13px}
+.chosen button{margin-left:auto;border:0;background:none;color:#1e40af;cursor:pointer;font-weight:700}
+.act-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.hist{font-size:12.5px;border-left:3px solid var(--gold);padding:2px 0 2px 10px;margin-bottom:8px;color:#475569}
+.num{text-align:right;font-variant-numeric:tabular-nums}
