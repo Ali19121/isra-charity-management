@@ -197,3 +197,18 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .rev td{color:#94a3b8}.rev td.num,.rev td.amt{text-decoration:line-through}
 .b-ty{background:#e0e7ff;color:#3730a3}
 .tbtn{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+
+/* ---------- Phase 8 and 9 ---------- */
+tr.sel td{background:#eff6ff}
+.print-head{display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--gold);padding-bottom:12px;margin-bottom:6px}
+.print-head img{width:54px;height:54px}
+@media print{
+  body{background:#fff}
+  .sidebar,.topbar,.scrim,.no-print,.toasts,#modalRoot{display:none!important}
+  .main{display:block}.view{padding:0}
+  .card{box-shadow:none;border:0;padding:0}.card:hover{transform:none;box-shadow:none}
+  .table-wrap{box-shadow:none;border:1px solid #ccc;overflow:visible}
+  .tbl th,.tbl td{padding:6px 8px;font-size:11px}
+  .sec-title{break-after:avoid}.tbl tr{break-inside:avoid}
+  *{animation:none!important}
+}
