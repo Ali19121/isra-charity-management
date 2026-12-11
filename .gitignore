@@ -1,0 +1,6 @@
+# Never commit secrets. This project has none in the front end by design.
+.DS_Store
+Thumbs.db
+*.log
+.env
+*.key
