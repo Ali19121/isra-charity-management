@@ -8,7 +8,7 @@ App.register('reconcile', (() => {
   async function loadList() {
     months = await API.call('recon.list');
     $('#rList').innerHTML = months.map(m => `<tr class="${cur === m.month ? 'sel' : ''}"><td><b>${monthName(m.month)}</b></td><td><span class="badge ${stCls(m.state)}">${m.state}</span></td>
-      <td class="num">${m.state === 'Open' ? '—' : fmtPKR(m.difference)}</td><td><button class="btn btn-light btn-sm" data-m="${m.month}">Open</button></td></tr>`).join('');
+      <td class="num">${m.state === 'Open' ? '—' : fmtPKR(m.difference)}</td><td><button class="btn btn-light btn-sm" data-m="${esc(m.month)}">Open</button></td></tr>`).join('');
   }
   async function openMonth(m) {
     cur = m; const g = await API.call('recon.get', { month: m }), editable = canWrite() && g.state !== 'Closed';
@@ -17,7 +17,7 @@ App.register('reconcile', (() => {
       ${g.pendingEntries ? `<div class="form-error">${g.pendingEntries} cash entr${g.pendingEntries === 1 ? 'y' : 'ies'} in this month are still <b>Pending</b>. Verify them before closing.</div>` : ''}
       ${!g.lines.every(l => l.consistent) ? '<div class="form-error">The ledger does not add up for this month. Do not close it. Contact the system owner.</div>' : ''}
       <div class="table-wrap" style="box-shadow:none"><table class="tbl"><thead><tr><th>Custodian</th><th class="num">Opening</th><th class="num">Received</th><th class="num">Sent on</th><th class="num">Paid to beneficiaries</th><th class="num">Expected closing</th><th class="num">Counted cash</th><th class="num">Difference</th><th>Note</th></tr></thead><tbody>
-      ${g.lines.map(l => { const s = saved[l.name]; return `<tr data-k="${l.key}" data-exp="${l.expected}"><td><b>${esc(l.name)}</b></td><td class="num">${fmtPKR(l.opening)}</td><td class="num">${fmtPKR(l.receipts)}</td><td class="num">${fmtPKR(l.sentOn)}</td><td class="num">${fmtPKR(l.expenditure)}</td><td class="num"><b>${fmtPKR(l.expected)}</b></td>
+      ${g.lines.map(l => { const s = saved[l.name]; return `<tr data-k="${l.key}" data-exp="${esc(l.expected)}"><td><b>${esc(l.name)}</b></td><td class="num">${fmtPKR(l.opening)}</td><td class="num">${fmtPKR(l.receipts)}</td><td class="num">${fmtPKR(l.sentOn)}</td><td class="num">${fmtPKR(l.expenditure)}</td><td class="num"><b>${fmtPKR(l.expected)}</b></td>
         <td class="num">${editable ? `<input class="cnt" type="number" min="0" step="0.01" style="width:120px;text-align:right" value="${s ? s.Counted_Cash : (l.key === 'acc' ? l.expected : '')}">` : fmtPKR(s ? s.Counted_Cash : null)}</td>
         <td class="num diff">${s ? fmtPKR(s.Difference) : ''}</td><td>${editable ? `<input class="nt" maxlength="300" style="width:190px" placeholder="Explain any difference" value="${esc(s ? s.Notes : '')}">` : esc(s ? s.Notes : '')}</td></tr>`; }).join('')}
       </tbody></table></div>

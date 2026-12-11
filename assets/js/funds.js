@@ -28,7 +28,7 @@ App.register('funds', (() => {
     const nowM = new Date().toISOString().slice(0, 7);
     UI.modal({ title: 'Record President\'s approval', wide: true, okText: 'Save allocation', body: `<div class="grid2">
       <label class="fld"><span>Financial month *</span><input id="aMonth" type="month" value="${nowM}"></label>
-      <label class="fld"><span>Approved amount (PKR) *</span><input id="aAmt" type="number" min="1" value="${data.defaultAmount}"></label>
+      <label class="fld"><span>Approved amount (PKR) *</span><input id="aAmt" type="number" min="1" value="${esc(data.defaultAmount)}"></label>
       <label class="fld"><span>Approved by *</span><input id="aBy" value="President" maxlength="100"></label>
       <label class="fld"><span>Approval reference / letter no. *</span><input id="aRef" maxlength="100"></label>
       <label class="fld"><span>Approval date</span><input id="aDate" type="date" max="${today()}" value="${today()}"></label>
@@ -42,7 +42,7 @@ App.register('funds', (() => {
     const key = uid();
     UI.modal({ title: `Release funds: ${r.Financial_Month}`, okText: 'Record release', body: `
       <p style="margin-top:0">From <b>Accounts</b> to <b>Peyar Ali</b>. Remaining to release: <b>PKR ${fmtPKR(r.Remaining)}</b></p>
-      <label class="fld"><span>Amount (PKR) *</span><input id="rAmt" type="number" min="1" max="${r.Remaining}" value="${r.Remaining}"></label>
+      <label class="fld"><span>Amount (PKR) *</span><input id="rAmt" type="number" min="1" max="${esc(r.Remaining)}" value="${esc(r.Remaining)}"></label>
       <label class="fld"><span>Date</span><input id="rDate" type="date" max="${today()}" value="${today()}"></label>
       <label class="fld"><span>Voucher / cheque / reference no.</span><input id="rRef" maxlength="60"></label>
       <label class="fld"><span>Note</span><input id="rDesc" maxlength="300"></label>`,

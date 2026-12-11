@@ -47,10 +47,8 @@ const NAV = [
   { id: 'reconcile', label: 'Reconciliation', icon: 'scale', roles: ['Admin', 'Accounts', 'Management'], sub: 'Monthly cash reconciliation and month close' },
   { id: 'reports', label: 'Reports', icon: 'bar-chart-3', roles: ['Admin', 'Accounts', 'Management'], sub: 'Financial and assistance reports' },
   { id: 'users', label: 'User Management', icon: 'user-cog', roles: ['Admin'], sub: 'Create users and manage access' },
-  { id: 'audit', label: 'Audit Logs', icon: 'shield-check', roles: ['Admin'], soon: 10, sub: 'Who did what and when',
-    todo: ['Searchable audit trail', 'System error log'] },
-  { id: 'settings', label: 'Settings', icon: 'settings', roles: ['Admin'], soon: 10, sub: 'Categories and system settings',
-    todo: ['Manage charity categories', 'System settings'] }
+  { id: 'audit', label: 'Audit Logs', icon: 'shield-check', roles: ['Admin'], sub: 'Who did what and when, and system errors' },
+  { id: 'settings', label: 'Settings', icon: 'settings', roles: ['Admin'], sub: 'System settings, backups and security check' }
 ];
 
 const App = {

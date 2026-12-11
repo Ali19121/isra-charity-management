@@ -60,6 +60,11 @@ const DemoData = {
     if (action === 'recon.get') return { month: '2026-11', state: 'Open', monthEnded: true, pendingEntries: 0, pendingVouchers: 0, saved: [], lines: [{ key: 'acc', name: 'Accounts', opening: 0, receipts: 800000, sentOn: 600000, expenditure: 0, expected: 200000, consistent: true }, { key: 'peyar', name: 'Peyar Ali', opening: 0, receipts: 600000, sentOn: 180000, expenditure: 0, expected: 420000, consistent: true }, { key: 'dr', name: 'Dr. Mehmood Mughal', opening: 0, receipts: 180000, sentOn: 0, expenditure: 8000, expected: 172000, consistent: true }] };
     if (action === 'reports.history') return [];
     if (action === 'reports.run') return { title: 'Demo report', subtitle: 'sample', generatedAt: 'DEMO', generatedBy: 'demo', reportId: 'RPT-DEMO', type: 'demo', sections: [{ title: 'Summary', kv: [['Sample figure', 800000, 'money']] }] };
+    if (action === 'audit.list') return { total: 1, page: 1, pageSize: 50, modules: ['Auth'], actions: ['LOGIN'], rows: [{ Log_ID: 'LOG-000001', Timestamp: '2026-12-11 09:00:00', User_ID: 'USR-0001', Action: 'LOGIN', Module: 'Auth', Record_ID: 'USR-0001', Old_Value: '', New_Value: '' }] };
+    if (action === 'errors.list') return [];
+    if (action === 'settings.list') return [{ key: 'SESSION_TIMEOUT_MINUTES', value: 60, editable: true, label: 'Auto sign-out after (minutes of inactivity)', type: 'int', min: 5, max: 480, help: '60 or less is recommended.' }, { key: 'CURRENCY', value: 'PKR', editable: false, label: 'CURRENCY', help: 'Fixed' }];
+    if (action === 'backup.list') return { backups: [{ name: 'ICMS-backup-2026-12-11_0200', created: '2026-12-11 02:00', sizeKB: 240 }], count: 1, dailyTrigger: true };
+    if (action === 'security.run') return { summary: { PASS: 2, WARN: 1, FAIL: 0 }, checks: [{ level: 'PASS', area: 'Database', text: 'Spreadsheet sharing: PRIVATE' }, { level: 'WARN', area: 'Users', text: 'Demo data only' }, { level: 'PASS', area: 'Controls', text: 'Two-person rule is ON' }] };
     if (action === 'requestPasswordCode') return { sentTo: 'ad***@gmail.com', expiresInMinutes: 10 };
     return { demo: true };
   },

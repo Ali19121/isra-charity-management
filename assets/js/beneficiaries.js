@@ -22,7 +22,7 @@ App.register('beneficiaries', (() => {
     $('#benBody').innerHTML = d.rows.map(r => `<tr>
       <td><b>${esc(r.Beneficiary_ID)}</b></td><td><b>${esc(r.Full_Name)}</b><div class="muted" style="font-size:12px">${esc(r.Father_Husband_Name)}</div></td>
       <td>${esc(r.CNIC)}</td><td>${esc(r.Contact_Number)}</td><td>${esc(r.District)}${r.City ? ', ' + esc(r.City) : ''}</td>
-      <td>${r.Family_Size}</td><td>${badge(r.Status)}</td>
+      <td>${esc(r.Family_Size)}</td><td>${badge(r.Status)}</td>
       <td><div class="row-actions"><button class="btn btn-light btn-sm" data-a="view" data-id="${esc(r.Beneficiary_ID)}"><i data-lucide="eye"></i> View</button>
       ${canEdit() ? `<button class="btn btn-light btn-sm" data-a="edit" data-id="${esc(r.Beneficiary_ID)}"><i data-lucide="pencil"></i> Edit</button>` : ''}</div></td></tr>`).join('')
       || '<tr><td colspan="8" class="empty">No beneficiaries found</td></tr>';

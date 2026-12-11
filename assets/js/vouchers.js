@@ -12,7 +12,7 @@ App.register('vouchers', (() => {
       <td>${esc(r.Paid_By_Custodian)}<div class="muted" style="font-size:12px">${esc(r.Payment_Date)}</div></td>
       <td><span class="badge ${r.Days > 30 ? 'b-lock' : r.Days > 14 ? 'b-warn' : 'b-off'}">${r.Days} d</span></td>
       <td class="num">${fmtPKR(r.Paid)}</td><td class="num">${fmtPKR(r.Submitted)}</td><td class="num"><b>${fmtPKR(r.Remaining_To_Submit)}</b></td>
-      <td>${canUp() && r.Remaining_To_Submit > 0 ? `<button class="btn btn-primary btn-sm" data-add="${esc(r.Assistance_ID)}" data-rem="${r.Remaining_To_Submit}" data-by="${esc(r.Paid_By_Custodian)}"><i data-lucide="upload"></i> Add voucher</button>` : ''}</td></tr>`).join('')
+      <td>${canUp() && r.Remaining_To_Submit > 0 ? `<button class="btn btn-primary btn-sm" data-add="${esc(r.Assistance_ID)}" data-rem="${esc(r.Remaining_To_Submit)}" data-by="${esc(r.Paid_By_Custodian)}"><i data-lucide="upload"></i> Add voucher</button>` : ''}</td></tr>`).join('')
       || '<tr><td colspan="8" class="empty">Every paid case is covered by vouchers</td></tr>';
     $('#vSum').textContent = `${aw.rows.length} case(s) open · PKR ${fmtPKR(aw.totalRemaining)} still without a voucher`;
     icons();
@@ -41,7 +41,7 @@ App.register('vouchers', (() => {
     UI.modal({ title: 'Add voucher for ' + id, wide: true, okText: 'Upload voucher', body: `<p style="margin-top:0" class="muted">Still to cover: <b>PKR ${fmtPKR(rem)}</b>. Vouchers can never total more than was paid.</p><div class="grid2">
       <label class="fld"><span>Voucher / receipt number *</span><input id="vNo" maxlength="60"></label>
       <label class="fld"><span>Voucher date</span><input id="vDate" type="date" max="${today()}" value="${today()}"></label>
-      <label class="fld"><span>Amount on voucher (PKR) *</span><input id="vAmt" type="number" min="1" max="${rem}" value="${rem}"></label>
+      <label class="fld"><span>Amount on voucher (PKR) *</span><input id="vAmt" type="number" min="1" max="${esc(rem)}" value="${esc(rem)}"></label>
       <label class="fld"><span>Submitted by *</span><input id="vBy" maxlength="100" value="${esc(by)}"></label>
       <label class="fld full"><span>Scan / photo (PDF, JPG or PNG, max ${MAX_MB} MB) *</span><input id="vFile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>
       <label class="fld full"><span>Remarks</span><input id="vRem" maxlength="300"></label></div>`, onOk: async api => {
