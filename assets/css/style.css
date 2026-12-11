@@ -212,3 +212,41 @@ tr.sel td{background:#eff6ff}
   .sec-title{break-after:avoid}.tbl tr{break-inside:avoid}
   *{animation:none!important}
 }
+
+/* ---------- modern scrollbars (whole app) ---------- */
+*{scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent}
+*::-webkit-scrollbar{width:12px;height:12px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}
+*::-webkit-scrollbar-corner{background:transparent}
+*::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px;border:3px solid transparent;background-clip:content-box;transition:background .2s}
+*::-webkit-scrollbar-thumb:hover{background:#94a3b8;background-clip:content-box}
+/* sidebar: scrollbar stays invisible until you hover the menu, then a slim gold-tinted bar appears */
+.nav-list{scrollbar-width:thin;scrollbar-color:transparent transparent;overscroll-behavior:contain}
+.nav-list:hover{scrollbar-color:rgba(251,191,36,.55) transparent}
+.nav-list::-webkit-scrollbar{width:10px}
+.nav-list::-webkit-scrollbar-thumb{background:transparent;background-clip:content-box;border:3px solid transparent}
+.nav-list:hover::-webkit-scrollbar-thumb{background:rgba(251,191,36,.5);background-clip:content-box}
+.nav-list::-webkit-scrollbar-thumb:hover{background:var(--gold);background-clip:content-box}
+@media (max-height:860px){.nav-item{padding:8px 14px}.brand{padding:14px 18px 10px}.nav-list{gap:1px}}
+
+/* ---------- approvals: queue cards ---------- */
+.queue-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;margin-bottom:26px}
+.qcard{display:flex;flex-direction:column;min-width:0;padding:0;overflow:hidden;border-top:4px solid var(--line)}
+.qcard.has{border-top-color:var(--gold)}
+.qcard-h{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.qcard-h .ico{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgba(30,58,138,.09);color:var(--navy)}
+.qcard.has .qcard-h .ico{background:rgba(251,191,36,.22);color:#a16207}
+.qcard-h .t{min-width:0}.qcard-h .t b{display:block;font-size:15px;color:#0f172a}.qcard-h .t small{color:var(--muted);font-size:12px}
+.qcount{margin-left:auto;font-size:30px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1}
+.qcard.has .qcount{color:#b45309}
+.qlist{padding:6px 12px;flex:1;min-height:130px}
+.qrow{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid var(--line);font-size:13.5px}
+.qrow:last-of-type{border-bottom:0}
+.qrow .who{flex:1;min-width:0}.qrow .who b{display:block}
+.qrow .who small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qrow .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qempty{display:grid;justify-items:center;gap:4px;text-align:center;color:var(--muted);padding:26px 10px;font-size:13px}
+.qempty [data-lucide]{width:36px;height:36px;color:var(--ok)}.qempty b{color:#334155}
+.qcard>.btn{margin:10px 14px 14px;justify-content:center}
+.qcard:hover{transform:translateY(-2px)}
