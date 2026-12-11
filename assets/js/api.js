@@ -52,6 +52,14 @@ const DemoData = {
     if (action === 'cash.list') return { total: 2, page: 1, pageSize: 25, rows: [
       { Transaction_ID: 'TXN-000002', Transaction_Date: '2026-12-03', Transaction_Type: 'Advance Issued', From_Custodian: 'Peyar Ali', To_Custodian: 'Dr. Mehmood Mughal', Amount: 180000, Reference_Number: 'ADV-1', Description: '', Transaction_Status: 'Pending', Entered_By: 'USR-0002' },
       { Transaction_ID: 'TXN-000001', Transaction_Date: '2026-12-02', Transaction_Type: 'Fund Release', From_Custodian: 'Accounts', To_Custodian: 'Peyar Ali', Amount: 600000, Reference_Number: 'REL-1', Description: '', Transaction_Status: 'Verified', Entered_By: 'USR-0002' }] };
+    if (action === 'vouchers.awaiting') return { rows: [{ Assistance_ID: 'AST-000001', Beneficiary_Name: 'Muhammad Aslam', Category_Name: 'Ration Assistance', Paid: 8000, Paid_By_Custodian: 'Dr. Mehmood Mughal', Payment_Date: '2026-12-02', Days: 9, Submitted: 0, Verified: 0, Remaining_To_Submit: 8000 }], totalPaid: 8000, totalRemaining: 8000 };
+    if (action === 'vouchers.list') return { total: 0, page: 1, pageSize: 25, counts: { All: 0, Pending: 0, Verified: 0, Rejected: 0 }, rows: [] };
+    if (action === 'approvals.queue') return { counts: { cases: 1, vouchers: 0, transactions: 1 }, cases: [{ id: 'AST-000002', who: 'Bibi Fatima', amount: 25000, days: 3 }], vouchers: [], transactions: [{ id: 'TXN-000002', type: 'Advance Issued', amount: 180000, days: 1 }] };
+    if (action === 'approvals.history') return { total: 1, page: 1, pageSize: 25, types: ['Assistance Approval'], rows: [{ Created_At: '2026-12-02 10:00:00', Approval_Type: 'Assistance Approval', Reference_ID: 'AST-000001', Reference_Type: 'Assistance_Records', Approval_Status: 'Approved', Approved_By: 'USR-0002', Approval_Reference: '', Remarks: '' }] };
+    if (action === 'recon.list') return [{ month: '2026-12', state: 'Open', difference: 0 }, { month: '2026-11', state: 'Closed', difference: 0 }];
+    if (action === 'recon.get') return { month: '2026-11', state: 'Open', monthEnded: true, pendingEntries: 0, pendingVouchers: 0, saved: [], lines: [{ key: 'acc', name: 'Accounts', opening: 0, receipts: 800000, sentOn: 600000, expenditure: 0, expected: 200000, consistent: true }, { key: 'peyar', name: 'Peyar Ali', opening: 0, receipts: 600000, sentOn: 180000, expenditure: 0, expected: 420000, consistent: true }, { key: 'dr', name: 'Dr. Mehmood Mughal', opening: 0, receipts: 180000, sentOn: 0, expenditure: 8000, expected: 172000, consistent: true }] };
+    if (action === 'reports.history') return [];
+    if (action === 'reports.run') return { title: 'Demo report', subtitle: 'sample', generatedAt: 'DEMO', generatedBy: 'demo', reportId: 'RPT-DEMO', type: 'demo', sections: [{ title: 'Summary', kv: [['Sample figure', 800000, 'money']] }] };
     if (action === 'requestPasswordCode') return { sentTo: 'ad***@gmail.com', expiresInMinutes: 10 };
     return { demo: true };
   },
