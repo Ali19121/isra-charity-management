@@ -3,16 +3,19 @@ App.register('approvals', (() => {
   let state, data, timer;
   const go = h => { location.hash = '#/' + h; };
   const sCls = s => ({ Approved: 'b-ok', Verified: 'b-ok', Rejected: 'b-lock', Pending: 'b-warn' }[s] || 'b-off');
-  const card = (title, ico, n, rows, cols, link) => `<div class="card" style="min-width:0"><h3><i data-lucide="${ico}"></i> ${title} <span class="badge ${n ? 'b-warn' : 'b-ok'}" style="margin-left:auto">${n}</span></h3>
-    ${rows.length ? `<table class="tbl"><tbody>${rows.map(r => `<tr>${cols(r)}</tr>`).join('')}</tbody></table>` : '<div class="empty" style="padding:24px 8px">Nothing waiting</div>'}
-    <button class="btn btn-light btn-sm" data-go="${link}" style="margin-top:10px">Open ${title.toLowerCase()} <i data-lucide="arrow-right"></i></button></div>`;
+  const age = d => `<span class="badge ${d > 14 ? 'b-lock' : d > 7 ? 'b-warn' : 'b-off'}">${d} day${d === 1 ? '' : 's'}</span>`;
+  const card = (title, sub, ico, n, rows, row, link, btn) => `<div class="card qcard ${n ? 'has' : ''}">
+    <div class="qcard-h"><span class="ico"><i data-lucide="${ico}"></i></span><span class="t"><b>${title}</b><small>${sub}</small></span><span class="qcount">${n}</span></div>
+    <div class="qlist">${rows.length ? rows.map(r => `<div class="qrow">${row(r)}</div>`).join('') + (n > rows.length ? `<div class="muted" style="font-size:12px;padding:8px">and ${n - rows.length} more</div>` : '')
+      : '<div class="qempty"><i data-lucide="check-circle-2"></i><b>All clear</b><span>Nothing is waiting here.</span></div>'}</div>
+    <button class="btn ${n ? 'btn-primary' : 'btn-light'}" data-go="${link}">${btn} <i data-lucide="arrow-right"></i></button></div>`;
 
   async function loadQueue() {
     const q = await API.call('approvals.queue');
     $('#qGrid').innerHTML =
-      card('Cases to approve', 'hand-heart', q.counts.cases, q.cases, r => `<td><b>${esc(r.id)}</b><div class="muted" style="font-size:12px">${esc(r.who)}</div></td><td class="num">${fmtPKR(r.amount)}</td><td><span class="badge b-off">${r.days} d</span></td>`, 'assistance') +
-      card('Vouchers to verify', 'receipt', q.counts.vouchers, q.vouchers, r => `<td><b>${esc(r.ref)}</b><div class="muted" style="font-size:12px">${esc(r.who)}</div></td><td class="num">${fmtPKR(r.amount)}</td><td><span class="badge b-off">${r.days} d</span></td>`, 'vouchers') +
-      card('Cash entries to verify', 'banknote', q.counts.transactions, q.transactions, r => `<td><b>${esc(r.id)}</b><div class="muted" style="font-size:12px">${esc(r.type)}</div></td><td class="num">${fmtPKR(r.amount)}</td><td><span class="badge b-off">${r.days} d</span></td>`, 'cash');
+      card('Cases to approve', 'Submitted, waiting for Accounts', 'hand-heart', q.counts.cases, q.cases, r => `<span class="who"><b>${esc(r.id)}</b><small>${esc(r.who)}</small></span><span class="amt">${fmtPKR(r.amount)}</span>${age(r.days)}`, 'assistance', 'Review cases') +
+      card('Vouchers to verify', 'Uploaded, waiting for a check', 'receipt', q.counts.vouchers, q.vouchers, r => `<span class="who"><b>${esc(r.ref)}</b><small>${esc(r.who)}</small></span><span class="amt">${fmtPKR(r.amount)}</span>${age(r.days)}`, 'vouchers', 'Review vouchers') +
+      card('Cash entries to verify', 'Entered, waiting for a second person', 'banknote', q.counts.transactions, q.transactions, r => `<span class="who"><b>${esc(r.id)}</b><small>${esc(r.type)} · ${esc(r.route)}</small></span><span class="amt">${fmtPKR(r.amount)}</span>${age(r.days)}`, 'cash', 'Review cash entries');
     icons();
   }
   async function loadHist() {
@@ -28,7 +31,8 @@ App.register('approvals', (() => {
   return {
     async render(v) {
       state = { q: '', type: '', status: '', page: 1, pageSize: 25 };
-      v.innerHTML = `<div class="chart-grid" id="qGrid" style="margin-bottom:22px"><div class="skeleton span-12" style="height:140px;grid-column:span 12"></div></div>
+      v.innerHTML = `<div class="sec-title" style="margin-top:0"><i data-lucide="inbox"></i> Waiting for a decision</div>
+        <div class="queue-grid" id="qGrid"><div class="skeleton" style="height:230px"></div><div class="skeleton" style="height:230px"></div><div class="skeleton" style="height:230px"></div></div>
         <div class="sec-title"><i data-lucide="history"></i> Approval history</div>
         <div class="filters"><div class="searchbar"><i data-lucide="search"></i><input id="hQ" placeholder="Search reference, approver or remarks" autocomplete="off"></div>
           <label class="fld"><span>Type</span><select id="hType"><option value="">All types</option></select></label>
