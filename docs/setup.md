@@ -23,7 +23,7 @@ Files: Setup, Config, Utilities, Database, AuditLogs, Permissions, Auth, Dashboa
 The first runs ask for permission (Sheets, Drive, Gmail send, triggers). Click Review permissions > your account > Advanced > Go to project > Allow.
 
 ## 4. Run the tests
-Run these and read the log (every line should say PASS): `runPhase1Tests`, `runPhase3Tests`, `runPhase5Tests`, `runPhase6Tests`, `runPhase7Tests`, `runPhase8Tests`, `runPhase9Tests`, `runPhase10Tests`, then `runRoleMatrixTest` (press Run again if it says to). Finally run `runSecurityAudit` and fix every WARN or FAIL.
+Run these and read the log (every line should say PASS): `runPhase1Tests`, `runPhase3Tests`, `runPhase5Tests`, `runPhase6Tests`, `runPhase7Tests`, `runPhase8Tests`, `runPhase9Tests`, `runPhase10Tests`, `runPhase11Tests`, then `runRoleMatrixTest` (press Run again if it says to). `runSpeedTest` prints how fast each screen is on the server. Finally run `runSecurityAudit` and fix every WARN or FAIL.
 
 ## 5. Deploy and connect
 See `deployment.md`.
