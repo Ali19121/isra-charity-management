@@ -13,7 +13,7 @@ App.register('vouchers', (() => {
       <td><span class="badge ${r.Days > 30 ? 'b-lock' : r.Days > 14 ? 'b-warn' : 'b-off'}">${r.Days} d</span></td>
       <td class="num">${fmtPKR(r.Paid)}</td><td class="num">${fmtPKR(r.Submitted)}</td><td class="num"><b>${fmtPKR(r.Remaining_To_Submit)}</b></td>
       <td>${canUp() && r.Remaining_To_Submit > 0 ? `<button class="btn btn-primary btn-sm" data-add="${esc(r.Assistance_ID)}" data-rem="${esc(r.Remaining_To_Submit)}" data-by="${esc(r.Paid_By_Custodian)}"><i data-lucide="upload"></i> Add voucher</button>` : ''}</td></tr>`).join('')
-      || '<tr><td colspan="8" class="empty">Every paid case is covered by vouchers</td></tr>';
+      || '<tr><td colspan="8" class="empty">No paid case is waiting for a voucher. A case must be approved and <b>paid</b> (Charity Assistance, Record payment) before a voucher can be attached.</td></tr>';
     $('#vSum').textContent = `${aw.rows.length} case(s) open · PKR ${fmtPKR(aw.totalRemaining)} still without a voucher`;
     icons();
   }
@@ -37,22 +37,44 @@ App.register('vouchers', (() => {
   }
   const refresh = async () => { await loadAwaiting(); if (tab === 'list') await loadList(); };
 
-  function addVoucher(id, rem, by) {
-    UI.modal({ title: 'Add voucher for ' + id, wide: true, okText: 'Upload voucher', body: `<p style="margin-top:0" class="muted">Still to cover: <b>PKR ${fmtPKR(rem)}</b>. Vouchers can never total more than was paid.</p><div class="grid2">
+  const pickOpts = rows => rows.map(r => `<option value="${esc(r.Assistance_ID)}" data-rem="${esc(r.Remaining_To_Submit)}" data-by="${esc(r.Paid_By_Custodian)}">${esc(r.Assistance_ID)} · ${esc(r.Beneficiary_Name)} · still PKR ${fmtPKR(r.Remaining_To_Submit)}</option>`).join('');
+  /** id given = add to that case. choices given (list of paid cases) = the user picks the case first. */
+  function addVoucher(id, rem, by, choices) {
+    const pick = !!choices;
+    UI.modal({ title: pick ? 'New voucher' : 'Add voucher for ' + id, wide: true, okText: 'Upload voucher', body: `
+      ${pick ? `<label class="fld"><span>Paid case *</span><select id="vCase">${pickOpts(choices)}</select></label>` : ''}
+      <p style="margin-top:0" class="muted" id="vRemTxt">Still to cover: <b>PKR ${fmtPKR(rem)}</b>. Vouchers can never total more than was paid.</p><div class="grid2">
       <label class="fld"><span>Voucher / receipt number *</span><input id="vNo" maxlength="60"></label>
       <label class="fld"><span>Voucher date</span><input id="vDate" type="date" max="${today()}" value="${today()}"></label>
       <label class="fld"><span>Amount on voucher (PKR) *</span><input id="vAmt" type="number" min="1" max="${esc(rem)}" value="${esc(rem)}"></label>
       <label class="fld"><span>Submitted by *</span><input id="vBy" maxlength="100" value="${esc(by)}"></label>
-      <label class="fld full"><span>Scan / photo (PDF, JPG or PNG, max ${MAX_MB} MB) *</span><input id="vFile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>
+      <label class="fld full"><span>Attach the voucher: scan / photo (PDF, JPG or PNG, max ${MAX_MB} MB) *</span><input id="vFile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>
       <label class="fld full"><span>Remarks</span><input id="vRem" maxlength="300"></label></div>`, onOk: async api => {
+      const caseId = pick ? $('#vCase').value : id;
+      if (!caseId) throw new Error('Choose the paid case.');
       const f = $('#vFile').files[0];
-      if (!f) throw new Error('Choose the voucher file.');
+      if (!f) throw new Error('Attach the voucher file first.');
       if (f.size > MAX_MB * 1024 * 1024) throw new Error('File is larger than ' + MAX_MB + ' MB.');
       if (!['application/pdf', 'image/jpeg', 'image/png'].includes(f.type)) throw new Error('Only PDF, JPG or PNG allowed.');
-      const base64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
-      await API.call('vouchers.create', { Assistance_ID: id, Voucher_Number: $('#vNo').value, Voucher_Date: $('#vDate').value, Voucher_Amount: Number($('#vAmt').value), Submitted_By: $('#vBy').value,
+      const base64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = () => rej(new Error('Could not read the file.')); r.readAsDataURL(f); });
+      await API.call('vouchers.create', { Assistance_ID: caseId, Voucher_Number: $('#vNo').value, Voucher_Date: $('#vDate').value, Voucher_Amount: Number($('#vAmt').value), Submitted_By: $('#vBy').value,
         Remarks: $('#vRem').value, fileName: f.name, mimeType: f.type, base64 });
       api.close(); UI.toast('Voucher uploaded (pending verification).', 'ok'); await refresh(); } });
+    if (pick) {
+      const sel = $('#vCase'), sync = () => { const o = sel.selectedOptions[0]; if (!o) return; $('#vAmt').max = o.dataset.rem; $('#vAmt').value = o.dataset.rem; $('#vBy').value = o.dataset.by;
+        $('#vRemTxt').innerHTML = 'Still to cover: <b>PKR ' + fmtPKR(Number(o.dataset.rem)) + '</b>. Vouchers can never total more than was paid.'; };
+      sel.onchange = sync; sync();
+    }
+  }
+  /** "New voucher" button: lists every paid case that still needs a voucher, or explains why there is none. */
+  async function newVoucher() {
+    const r = await API.call('vouchers.awaiting', {}, { cache: false }), rows = r.rows.filter(x => x.Remaining_To_Submit > 0);
+    if (!rows.length) {
+      UI.modal({ title: 'No paid case is waiting for a voucher', hideFooter: true, body: `<p style="margin-top:0">A voucher can be attached only to a case that has already been <b>paid</b>.</p>
+        <ol class="muted" style="font-size:13.5px;line-height:1.7"><li>Charity Assistance: open the case</li><li>Accounts approves it, then presses <b>Record payment</b></li><li>Come back here: the case will be listed and you can attach its voucher</li></ol>` });
+      return;
+    }
+    addVoucher(null, rows[0].Remaining_To_Submit, rows[0].Paid_By_Custodian, rows);
   }
   async function openFile(id) {
     const w = window.open('', '_blank');
@@ -68,13 +90,14 @@ App.register('vouchers', (() => {
   return {
     async render(v) {
       tab = 'awaiting'; state = { q: '', status: '', month: '', page: 1, pageSize: 25 };
-      v.innerHTML = `<div class="tabs" id="mainTabs"><button class="tab active" data-t="awaiting">Awaiting voucher</button><button class="tab" data-t="list">All vouchers</button></div>
+      v.innerHTML = `<div class="tabs" id="mainTabs"><button class="tab active" data-t="awaiting">Awaiting voucher</button><button class="tab" data-t="list">All vouchers</button>${canUp() ? '<button class="btn btn-primary btn-sm" id="vNew" style="margin-left:auto"><i data-lucide="paperclip"></i> New voucher</button>' : ''}</div>
         <div id="paneA"><div class="muted" id="vSum" style="margin-bottom:10px;font-size:13px"></div><div class="table-wrap"><table class="tbl"><thead><tr><th>Case</th><th>Beneficiary</th><th>Paid by</th><th>Waiting</th><th class="num">Paid</th><th class="num">Vouchers</th><th class="num">Still needed</th><th></th></tr></thead>
           <tbody id="vBody"><tr><td colspan="8"><div class="skeleton" style="height:80px"></div></td></tr></tbody></table></div></div>
         <div id="paneB" class="d-none"><div class="filters"><div class="searchbar"><i data-lucide="search"></i><input id="fQ" placeholder="Search voucher no, case, name or submitter" autocomplete="off"></div>
           <label class="fld"><span>Month</span><input type="month" id="fMonth"></label></div><div class="tabs" id="vTabs2"></div>
           <div class="table-wrap"><table class="tbl"><thead><tr><th>ID</th><th>Voucher</th><th>Case</th><th class="num">Amount</th><th>Submitted by</th><th>Status</th><th></th></tr></thead><tbody id="vBody2"></tbody></table></div><div class="pager" id="vPager"></div></div>`;
       icons();
+      if ($('#vNew')) $('#vNew').onclick = () => newVoucher().catch(e => UI.toast(e.message, 'err'));
       $('#mainTabs').onclick = e => { const b = e.target.closest('.tab'); if (b) { tab = b.dataset.t; show(); } };
       const apply = () => { state.q = $('#fQ').value; state.month = $('#fMonth').value; state.page = 1; loadList(); };
       $('#fQ').oninput = () => { clearTimeout(timer); timer = setTimeout(apply, 350); }; $('#fMonth').onchange = apply;
