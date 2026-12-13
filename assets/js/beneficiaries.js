@@ -9,6 +9,40 @@ App.register('beneficiaries', (() => {
   const canDocs = () => Auth.hasRole('Admin', 'Data Entry', 'Accounts');
   const badge = s => `<span class="badge ${s === 'Active' ? 'b-ok' : 'b-off'}">${esc(s)}</span>`;
   const opts = (arr, sel) => arr.map(x => `<option ${x === sel ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  // ---- attachments (shown in Register and Edit, and uploaded right after the record is saved)
+  const FTYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+  const b64 = fl => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = () => rej(new Error('Could not read ' + fl.name)); r.readAsDataURL(fl); });
+  const attachRow = () => `<div class="att-row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><select class="aType" style="flex:0 0 190px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px">${opts(DOCS)}</select><input class="aFile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" style="flex:1;min-width:180px"><button type="button" class="btn btn-light btn-sm aDel">Remove</button></div>`;
+  const attachBlock = () => `<div class="sec-title"><i data-lucide="paperclip"></i> Attachments (optional)</div><div class="attRows"></div><button type="button" class="btn btn-light btn-sm attAdd"><i data-lucide="plus"></i> Add attachment</button><span class="muted" style="font-size:12px;margin-left:10px">PDF, JPG or PNG, up to ${MAX_MB} MB each. Kept private.</span>`;
+  function wireAttach(root) {
+    const box = root.querySelector('.attRows');
+    box.insertAdjacentHTML('beforeend', attachRow());
+    root.querySelector('.attAdd').onclick = () => { box.insertAdjacentHTML('beforeend', attachRow()); };
+    box.onclick = e => { const d = e.target.closest('.aDel'); if (d) d.closest('.att-row').remove(); };
+  }
+  function collectAttach(root) {            // throws BEFORE anything is saved if a file is not acceptable
+    const out = [];
+    root.querySelectorAll('.att-row').forEach(r => {
+      const fl = r.querySelector('.aFile').files[0]; if (!fl) return;
+      if (!FTYPES.includes(fl.type)) throw new Error(fl.name + ': only PDF, JPG or PNG files are allowed.');
+      if (fl.size > MAX_MB * 1024 * 1024) throw new Error(fl.name + ': larger than ' + MAX_MB + ' MB.');
+      out.push({ docType: r.querySelector('.aType').value, file: fl });
+    });
+    return out;
+  }
+  async function uploadAll(id, items) {
+    const failed = [];
+    for (const it of items) {
+      try { await API.call('beneficiaries.uploadDocument', { Beneficiary_ID: id, docType: it.docType, fileName: it.file.name, mimeType: it.file.type, base64: await b64(it.file) }); }
+      catch (e) { failed.push(it.file.name + ' (' + e.message + ')'); }
+    }
+    return failed;
+  }
+  function report(failed, n, what) {
+    if (!n) UI.toast(what + '.', 'ok');
+    else if (!failed.length) UI.toast(what + ' with ' + n + ' attachment' + (n > 1 ? 's' : '') + '.', 'ok');
+    else UI.toast(what + ', but these files were NOT uploaded: ' + failed.join('; ') + '. Open View to try again.', 'err');
+  }
   const fmtCnic = v => { const d = String(v).replace(/\D/g, '').slice(0, 13); return d.length > 12 ? d.slice(0, 5) + '-' + d.slice(5, 12) + '-' + d.slice(12) : d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; };
 
   async function load() {
@@ -20,7 +54,7 @@ App.register('beneficiaries', (() => {
     const d = data, pages = Math.max(1, Math.ceil(d.total / d.pageSize));
     const cur = $('#fDist').value; $('#fDist').innerHTML = '<option value="">All districts</option>' + opts(d.districts, state.district);
     $('#benBody').innerHTML = d.rows.map(r => `<tr>
-      <td><b>${esc(r.Beneficiary_ID)}</b></td><td><b>${esc(r.Full_Name)}</b><div class="muted" style="font-size:12px">${esc(r.Father_Husband_Name)}</div></td>
+      <td><b>${esc(r.Beneficiary_ID)}</b></td><td><b>${esc(r.Full_Name)}</b>${r.Has_Documents ? ' <i data-lucide="paperclip" title="Has attachments" style="width:14px;height:14px;color:var(--muted)"></i>' : ''}<div class="muted" style="font-size:12px">${esc(r.Father_Husband_Name)}</div></td>
       <td>${esc(r.CNIC)}</td><td>${esc(r.Contact_Number)}</td><td>${esc(r.District)}${r.City ? ', ' + esc(r.City) : ''}</td>
       <td>${esc(r.Family_Size)}</td><td>${badge(r.Status)}</td>
       <td><div class="row-actions"><button class="btn btn-light btn-sm" data-a="view" data-id="${esc(r.Beneficiary_ID)}"><i data-lucide="eye"></i> View</button>
@@ -74,17 +108,23 @@ App.register('beneficiaries', (() => {
     });
   }
   function register() {
-    const m = UI.modal({ title: 'Register beneficiary', wide: true, okText: 'Register', body: form(null), onOk: async api => {
+    const m = UI.modal({ title: 'Register beneficiary', wide: true, okText: 'Register', body: form(null) + attachBlock(), onOk: async api => {
       const p = collect(false); p.CNIC = $('#bCnic').value;
-      await API.call('beneficiaries.create', p); api.close(); UI.toast('Beneficiary registered.', 'ok'); state.page = 1; await load(); } });
-    wireCnic('');
+      const items = collectAttach(m.el);                                   // checked first, so nothing is half-saved
+      const rec = await API.call('beneficiaries.create', p);
+      const failed = await uploadAll(rec.Beneficiary_ID, items);
+      api.close(); report(failed, items.length, 'Beneficiary registered'); state.page = 1; await load(); } });
+    wireCnic(''); wireAttach(m.el);
   }
   async function edit(id) {
     const b = await API.call('beneficiaries.get', { Beneficiary_ID: id });
-    UI.modal({ title: 'Edit ' + b.Beneficiary_ID, wide: true, body: form(b), onOk: async api => {
+    const m = UI.modal({ title: 'Edit ' + b.Beneficiary_ID, wide: true, body: form(b) + attachBlock(), onOk: async api => {
       const p = collect(true); p.Beneficiary_ID = id; if (!$('#bCnic').readOnly && $('#bCnic').value !== b.CNIC) p.CNIC = $('#bCnic').value;
-      await API.call('beneficiaries.update', p); api.close(); UI.toast('Saved.', 'ok'); await load(); } });
-    wireCnic(id);
+      const items = collectAttach(m.el);
+      await API.call('beneficiaries.update', p);
+      const failed = await uploadAll(id, items);
+      api.close(); report(failed, items.length, 'Saved'); await load(); } });
+    wireCnic(id); wireAttach(m.el);
   }
 
   // ---------------- detail + documents ----------------
@@ -105,7 +145,7 @@ App.register('beneficiaries', (() => {
     if (!canDocs()) return;
     const loadDocs = async () => {
       try {
-        const docs = await API.call('beneficiaries.listDocuments', { Beneficiary_ID: id });
+        const docs = await API.call('beneficiaries.listDocuments', { Beneficiary_ID: id }, { cache: false });
         $('#docList', m.el).innerHTML = docs.map(d => `<div class="doc-row"><i data-lucide="${d.mimeType === 'application/pdf' ? 'file-text' : 'image'}"></i>
           <span class="nm" title="${esc(d.name)}">${esc(d.name)}</span><span class="muted">${(d.size / 1024).toFixed(0)} KB</span>
           <button class="btn btn-light btn-sm" data-f="${esc(d.id)}">Open</button></div>`).join('') || '<div class="muted" style="font-size:13px;margin-bottom:8px">No documents uploaded yet.</div>';
