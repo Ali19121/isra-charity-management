@@ -158,6 +158,7 @@ App.register('beneficiaries', (() => {
       };
       await load();
     },
+    refresh() { return load(); },
     destroy() { clearTimeout(timer); }
   };
 })());

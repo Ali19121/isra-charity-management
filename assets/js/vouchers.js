@@ -89,6 +89,7 @@ App.register('vouchers', (() => {
         } catch (err) { UI.toast(err.message, 'err'); } };
       await loadAwaiting();
     },
+    refresh() { return refresh(); },
     destroy() { clearTimeout(timer); }
   };
 })());

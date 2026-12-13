@@ -8,8 +8,13 @@ App.register('cash', (() => {
   const stCls = s => ({ Verified: 'b-ok', Pending: 'b-warn', Reversed: 'b-off' }[s] || 'b-off');
   const find = k => bal.custodians.find(c => c.key === k);
 
-  async function loadBal() {
-    bal = await API.call('cash.balances');
+  async function loadBal() { bal = await API.call('cash.balances'); drawBal(); }
+  async function loadAll() {                                   // balances + list in ONE round trip
+    const body = $('#cBody'); if (body) body.style.opacity = .5;
+    try { const r = await API.batch([['cash.balances', {}], ['cash.list', state]]); bal = r[0]; data = r[1]; drawBal(); drawList(); }
+    catch (e) { App.handleError(e, null); } finally { if (body) body.style.opacity = 1; }
+  }
+  function drawBal() {
     $('#cBal').innerHTML = bal.custodians.map(c => `<div class="card cust"><div class="who">${esc(c.name)}</div>
       <div class="amt ${c.balance < 0 ? 'neg' : ''}"><small>PKR</small> ${fmtPKR(c.balance)}</div><small>${esc(c.note)}</small></div>`).join('')
       + `<div class="card cust"><div class="who">Outstanding advances</div><div class="amt"><small>PKR</small> ${fmtPKR(bal.outstandingAdvances)}</div><small>Advanced to Dr. Mehmood, not yet spent or returned</small></div>`;
@@ -35,7 +40,7 @@ App.register('cash', (() => {
     $('#pPrev').onclick = () => { state.page--; loadList(); }; $('#pNext').onclick = () => { state.page++; loadList(); };
     icons();
   }
-  const refreshAll = async () => { await Promise.all([loadBal(), loadList()]); };
+  const refreshAll = async () => { await loadAll(); };
 
   function txnModal({ title, intro, extra = '', extraGet = () => ({}), type, okText }) {
     const key = uid();
@@ -77,7 +82,7 @@ App.register('cash', (() => {
       const apply = () => { state.q = $('#fQ').value; state.type = $('#fType').value; state.status = $('#fSt').value; state.month = $('#fMonth').value; state.page = 1; loadList(); };
       $('#fQ').oninput = () => { clearTimeout(timer); timer = setTimeout(apply, 350); };
       ['#fType', '#fSt', '#fMonth'].forEach(s => $(s).onchange = apply);
-      await loadBal();
+      await loadAll();
       if ($('#bAdv')) { $('#bAdv').onclick = advance; $('#bRet').onclick = ret; }
       if ($('#bAdj')) $('#bAdj').onclick = adjust;
       $('#cBody').onclick = async e => { const b = e.target.closest('button[data-a]'); if (!b) return;
@@ -87,8 +92,8 @@ App.register('cash', (() => {
             <label class="fld"><span>Reason (required)</span><textarea id="tx" maxlength="300"></textarea></label>`, onOk: async api => {
             await API.call('cash.reverse', { Transaction_ID: b.dataset.id, Remarks: $('#tx').value }); api.close(); UI.toast('Reversed.', 'ok'); await refreshAll(); } });
         } catch (err) { UI.toast(err.message, 'err'); } };
-      await loadList();
     },
+    refresh() { return loadAll(); },
     destroy() { clearTimeout(timer); }
   };
 })());

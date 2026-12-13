@@ -54,13 +54,13 @@ App.register('dashboard', (() => {
       options: { ...common, plugins: { legend: { display: false }, tooltip: money } } }));
   }
 
-  async function load() {
-    const grid = $('#kpiGrid'); grid.style.opacity = .5;
+  async function load(silent) {
+    const grid = $('#kpiGrid'); if (!silent) grid.style.opacity = .5;
     try {
       const d = await API.call('dashboard.summary', state);
       if (!cats) { cats = d; fillFilters(d); }
       grid.style.opacity = 1;
-      KPIS.forEach(([k, , , , isMoney]) => { const el = $('#kv_' + k); if (el) countUp(el, d.kpis[k], isMoney); });
+      KPIS.forEach(([k, , , , isMoney]) => { const el = $('#kv_' + k); if (el) silent ? (el.textContent = d.kpis[k] === null || d.kpis[k] === undefined ? '\u2014' : fmtPKR(d.kpis[k])) : countUp(el, d.kpis[k], isMoney); });
       draw(d);
       $('#asOf').textContent = d.asOf === 'DEMO' ? 'Sample data (demo)' : 'Updated ' + d.asOf;
     } catch (e) { App.handleError(e, null); grid.style.opacity = 1; }
@@ -99,6 +99,7 @@ App.register('dashboard', (() => {
       $('#fReset').onclick = () => { $('#fMonth').value = ''; $('#fCat').value = ''; $('#fStatus').value = ''; state = { month: '', categoryId: '', status: '' }; load(); };
       await load();
     },
+    refresh() { return load(true); },
     destroy() { charts.forEach(c => c.destroy()); charts = []; }
   };
 })());

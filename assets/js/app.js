@@ -69,13 +69,15 @@ const App = {
     window.addEventListener('hashchange', () => App.route());
     icons();
     if (Auth.isLoggedIn()) {
-      try { const u = await API.call('me'); sessionStorage.setItem('icms_user', JSON.stringify(u)); App.enter(); return; }
-      catch (e) { sessionStorage.clear(); }
+      // No separate 'am I still signed in?' round trip: if the session has expired, the first screen request says so and we go to sign-in.
+      if (Auth.user()) { App.enter(); return; }
+      sessionStorage.clear();
     }
     App.showLogin();
   },
 
   showLogin(msg) {
+    App.stopSync(); API.clear();
     $('#appView').classList.add('d-none'); $('#loginView').classList.remove('d-none');
     if (msg) { const e = $('#loginError'); e.textContent = msg; e.classList.remove('d-none'); }
     clearTimeout(this.idleTimer);
@@ -98,9 +100,45 @@ const App = {
     $('#btnMyPassword').classList.toggle('d-none', u.Role !== 'Admin');
     $('#nav').innerHTML = NAV.filter(n => n.roles.includes(u.Role)).map(n =>
       `<a class="nav-item" href="#/${n.id}" data-id="${n.id}"><i data-lucide="${n.icon}"></i><span>${esc(n.label)}</span>${n.soon ? `<span class="soon">PHASE ${n.soon}</span>` : ''}</a>`).join('');
-    icons(); App.armIdle();
+    icons(); App.armIdle(); App.startSync();
     ['click', 'keydown', 'mousemove', 'touchstart'].forEach(ev => document.addEventListener(ev, App.armIdle, { passive: true }));
     if (!location.hash) location.hash = '#/dashboard'; else App.route();
+  },
+
+  // ---------- live updates: ask the server every few seconds whether anything changed ----------
+  lastV: null, lastA: null, syncTimer: null, polling: false,
+  startSync() {
+    App.stopSync(); API.onTiming = (ms, srv) => { const c = $('#perfChip'); if (c) { c.textContent = '\u26A1 ' + ms + ' ms'; c.title = 'Last request: ' + ms + ' ms in total, ' + (srv ?? '?') + ' ms of that on the server'; } };
+    App.syncTimer = setInterval(App.poll, 8000);
+    document.addEventListener('visibilitychange', App.onVisible);
+    setTimeout(App.prefetch, 1500);
+  },
+  stopSync() { clearInterval(App.syncTimer); App.syncTimer = null; App.lastV = App.lastA = null; document.removeEventListener('visibilitychange', App.onVisible); },
+  onVisible() { if (!document.hidden) App.poll(); },
+  async poll() {
+    if (!Auth.isLoggedIn() || document.hidden || App.polling) return;
+    App.polling = true; const dot = $('#liveDot');
+    try {
+      const s = await API.version();
+      if (App.lastV === null) { App.lastV = s.v; App.lastA = s.a; }
+      else if (s.v !== App.lastV) { App.lastV = s.v; App.lastA = s.a; API.clear(); App.refreshView(); if (dot) { dot.classList.add('flash'); setTimeout(() => dot.classList.remove('flash'), 900); } }
+      else if (s.a !== App.lastA) { App.lastA = s.a; API.clear('audit.list'); API.clear('errors.list'); if (App.current === 'audit') App.refreshView(); }
+      if (dot) dot.className = 'live';
+    } catch (e) {
+      if (e.code === 'UNAUTHORIZED') App.logout('Your session has expired. Please sign in again.');
+      else if (dot) dot.className = 'live off';
+    } finally { App.polling = false; }
+  },
+  refreshView() { const d = App.views[App.current]; if (d && d.refresh) { try { Promise.resolve(d.refresh()).catch(() => {}); } catch (e) { /* ignore */ } } },
+  /** Quietly load the screens people open next, so they appear instantly. Same request shapes the screens use. */
+  async prefetch() {
+    if (DEMO || !Auth.isLoggedIn()) return;
+    const u = Auth.user(), money = ['Admin', 'Accounts', 'Management'].includes(u.Role);
+    const jobs = [['dashboard.summary', { month: '', categoryId: '', status: '' }], ['beneficiaries.list', { q: '', province: '', district: '', status: '', page: 1, pageSize: 25 }],
+      ['categories.list', {}], ['assistance.list', { q: '', status: '', categoryId: '', month: '', page: 1, pageSize: 25 }]];
+    if (money) jobs.push(['cash.balances', {}], ['cash.list', { q: '', type: '', status: '', month: '', page: 1, pageSize: 25 }], ['funds.list', {}], ['approvals.queue', {}]);
+    jobs.push(['vouchers.awaiting', {}]);
+    for (const [a, p] of jobs) { if (!Auth.isLoggedIn()) return; try { await API.call(a, p); } catch (e) { /* not allowed or not needed: ignore */ } }
   },
 
   armIdle() {

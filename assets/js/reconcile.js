@@ -48,6 +48,7 @@ App.register('reconcile', (() => {
       $('#rList').onclick = e => { const b = e.target.closest('button[data-m]'); if (b) openMonth(b.dataset.m).then(loadList).catch(err => App.handleError(err, null)); };
       const first = months.find(m => m.state !== 'Closed' && m.month < new Date().toISOString().slice(0, 7)) || months[0];
       if (first) openMonth(first.month).then(loadList).catch(err => App.handleError(err, null));
-    }
+    },
+    refresh() { return loadList(); }          // only the month list: never wipe the cash counts someone is typing
   };
 })());

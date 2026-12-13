@@ -67,6 +67,7 @@ App.register('users', (() => {
         } catch (err) { UI.toast(err.message, 'err'); }
       };
       await refresh();
-    }
+    },
+    refresh() { return refresh(); }
   };
 })());

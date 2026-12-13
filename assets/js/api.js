@@ -1,20 +1,58 @@
-/* api.js - Phase 4. Paste your Apps Script /exec URL below (a public endpoint, not a secret).
-   While API_URL is still the placeholder the app runs in DEMO MODE with sample data (no backend, nothing saved).
-   POST uses text/plain so the browser sends a "simple request" (no CORS preflight). */
-const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbw0XVjENaSq99q-XdP5PZDaNQ7TBugmLXXxgYMaU35Y6CYJbfAL7m8hw2_UM-segUM8ng/exec' };
-const DEMO = CONFIG.API_URL.indexOf('PASTE_') === 0;
+/* api.js - talks to the Apps Script web app (URL comes from config.js). Do not edit. */
+
+/* Reads that are safe to remember in the browser. Any write clears the memory. A change by someone else clears it too
+   (the app asks the server every few seconds "has anything changed?"), so remembered data is never shown for long. */
+const READ_ACTIONS = new Set(['dashboard.summary', 'beneficiaries.list', 'beneficiaries.get', 'categories.list', 'assistance.list', 'assistance.get', 'funds.list',
+  'cash.balances', 'cash.list', 'vouchers.list', 'vouchers.awaiting', 'approvals.queue', 'approvals.history', 'recon.list', 'recon.get', 'reports.history',
+  'users.list', 'settings.list', 'backup.list', 'audit.list', 'errors.list', 'beneficiaries.listDocuments']);
+const NOT_WRITES = new Set(['sync.version', 'reports.run', 'security.run', 'beneficiaries.checkCnic', 'beneficiaries.getDocument', 'vouchers.getFile', 'requestPasswordCode', 'me']);
 
 const API = {
-  async call(action, payload = {}) {
-    if (DEMO) return DemoData.handle(action, payload);
-    const token = sessionStorage.getItem('icms_token') || '';
-    const res = await fetch(CONFIG.API_URL, {
-      method: 'POST', redirect: 'follow',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action, payload, token, requestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())) })
-    });
+  cache: new Map(), inflight: new Map(), onTiming: null,
+  key(action, payload) { return action + '|' + JSON.stringify(payload || {}); },
+  clear(prefix) { if (!prefix) { this.cache.clear(); return; } for (const k of [...this.cache.keys()]) if (k.startsWith(prefix)) this.cache.delete(k); },
+  _put(k, data) { this.cache.set(k, JSON.stringify(data)); if (this.cache.size > 80) this.cache.delete(this.cache.keys().next().value); },
+  _err(e) { const x = new Error(e.message); x.code = e.code; return x; },
+  async _post(body, quiet) {
+    const t0 = performance.now();
+    const res = await fetch(CONFIG.API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ token: sessionStorage.getItem('icms_token') || '', requestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())) }, body)) });
     const json = await res.json();
-    if (!json.ok) { const e = new Error(json.error.message); e.code = json.error.code; throw e; }
+    if (!quiet && this.onTiming) this.onTiming(Math.round(performance.now() - t0), json.ms);
+    return json;
+  },
+  /** One request. Reads are served from memory when nothing has changed. */
+  async call(action, payload = {}, opts = {}) {
+    const cacheable = READ_ACTIONS.has(action) && opts.cache !== false, k = cacheable ? this.key(action, payload) : null;
+    if (k && this.cache.has(k)) return JSON.parse(this.cache.get(k));
+    if (k && this.inflight.has(k)) return JSON.parse(await this.inflight.get(k));         // same read already on its way: share it
+    const run = (async () => {
+      if (DEMO) return JSON.stringify(await DemoData.handle(action, payload));
+      const json = await this._post({ action, payload });
+      if (!json.ok) throw this._err(json.error);
+      return JSON.stringify(json.data);
+    })();
+    if (k) this.inflight.set(k, run);
+    try {
+      const str = await run, data = JSON.parse(str);
+      if (k) this._put(k, data); else if (!NOT_WRITES.has(action)) this.clear();         // a write happened: forget remembered reads
+      return data;
+    } finally { if (k) this.inflight.delete(k); }
+  },
+  /** Several READS in one round trip: api.batch([['cash.balances'], ['cash.list', {page:1}]]) -> [balances, list]. */
+  async batch(calls) {
+    const keys = calls.map(([a, p]) => READ_ACTIONS.has(a) ? this.key(a, p) : null);
+    if (keys.every(k => k && this.cache.has(k))) return keys.map(k => JSON.parse(this.cache.get(k)));
+    if (DEMO) return Promise.all(calls.map(([a, p]) => this.call(a, p || {})));
+    const json = await this._post({ action: 'batch', calls: calls.map(([a, p]) => ({ action: a, payload: p || {} })) });
+    if (!json.ok) throw this._err(json.error);
+    return json.data.map((r, i) => { if (!r.ok) throw this._err(r.error); if (keys[i]) this._put(keys[i], r.data); return r.data; });
+  },
+  /** "Has anything changed?" Tiny request; does not count as activity (so it cannot keep a session alive). */
+  async version() {
+    if (DEMO) return { v: 'demo', a: 'demo' };
+    const json = await this._post({ action: 'sync.version' }, true);
+    if (!json.ok) throw this._err(json.error);
     return json.data;
   }
 };

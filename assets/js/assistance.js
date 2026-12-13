@@ -146,7 +146,8 @@ App.register('assistance', (() => {
   return {
     async render(v) {
       state = { q: '', status: '', categoryId: '', month: '', page: 1, pageSize: 25 };
-      cats = await API.call('categories.list');
+      const first = await API.batch([['categories.list', {}], ['assistance.list', state]]);     // both in one round trip
+      cats = first[0]; data = first[1];
       v.innerHTML = `<div class="filters">
           <div class="searchbar"><i data-lucide="search"></i><input id="fQ" placeholder="Search case ID, beneficiary name or description" autocomplete="off"></div>
           <label class="fld"><span>Category</span><select id="fCat"><option value="">All categories</option>${catOpts('', false)}</select></label>
@@ -164,8 +165,9 @@ App.register('assistance', (() => {
       if ($('#bCats')) $('#bCats').onclick = async () => { await manageCats(); };
       $('#astTabs').onclick = e => { const b = e.target.closest('.tab'); if (!b) return; state.status = b.dataset.s === 'All' ? '' : b.dataset.s; state.page = 1; load(); };
       $('#astBody').onclick = async e => { const b = e.target.closest('button[data-id]'); if (!b) return; try { await open(b.dataset.id); } catch (err) { App.handleError(err, null); } };
-      await load();
+      draw();
     },
+    refresh() { return load(); },
     destroy() { clearTimeout(timer); }
   };
 })());

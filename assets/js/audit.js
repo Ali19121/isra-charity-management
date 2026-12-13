@@ -43,6 +43,7 @@ App.register('audit', (() => {
         UI.modal({ title: r.Action + ' · ' + r.Record_ID, wide: true, hideFooter: true, body: `<p class="muted" style="margin-top:0">${esc(r.Timestamp)} by ${esc(r.User_ID)}</p><div class="sec-title" style="margin-top:0">Before</div><pre class="json">${esc(pretty(r.Old_Value))}</pre><div class="sec-title">After</div><pre class="json">${esc(pretty(r.New_Value))}</pre><p class="muted" style="font-size:12px">Passwords, hashes and tokens are never stored in the audit log.</p>` }); };
       await load();
     },
+    refresh() { return tab === 'audit' ? load() : loadErrors(); },
     destroy() { clearTimeout(timer); }
   };
 })());

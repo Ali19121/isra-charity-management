@@ -44,6 +44,7 @@ App.register('approvals', (() => {
       $('#qGrid').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); };
       await Promise.all([loadQueue(), loadHist()]);
     },
+    refresh() { return Promise.all([loadQueue(), loadHist()]); },
     destroy() { clearTimeout(timer); }
   };
 })());

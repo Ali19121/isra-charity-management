@@ -68,6 +68,7 @@ App.register('funds', (() => {
       if ($('#fNew')) $('#fNew').onclick = newAlloc;
       $('#fBody').onclick = e => { const b = e.target.closest('button[data-a]'); if (!b) return; const r = data.rows.find(x => x.Allocation_ID === b.dataset.id);
         b.dataset.a === 'rel' ? release(r) : voidIt(r); };
-    }
+    },
+    refresh() { return load(); }
   };
 })());
