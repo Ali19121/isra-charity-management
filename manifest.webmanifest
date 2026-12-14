@@ -1,0 +1,11 @@
+{
+  "name": "ISRA CHARITY MANAGEMENT SYSTEM",
+  "short_name": "ISRA Charity",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1f5c",
+  "theme_color": "#0b1f5c",
+  "icons": [ { "src": "assets/images/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" } ]
+}

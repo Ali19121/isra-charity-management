@@ -2,7 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1f5c">
+  <meta name="color-scheme" content="light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
   <title>ISRA CHARITY MANAGEMENT SYSTEM</title>
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
@@ -12,16 +21,26 @@
   <link rel="icon" href="assets/images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/theme.css">
 </head>
-<body>
+<body class="login-mode">
+
+<!-- start-up screen: shown while the app loads -->
+<div id="splash" aria-hidden="true"><div class="sp-box">
+  <div class="sp-wrap"><svg class="sp-ring" viewBox="0 0 100 100"><path d="M22 22H78V78H22ZM50 10L90 50L50 90L10 50Z" fill="none" stroke="#FBBF24" stroke-width="1.6" stroke-linejoin="round"/><path d="M22 22H78V78H22ZM50 10L90 50L50 90L10 50Z" fill="none" stroke="#FDE68A" stroke-opacity=".5" stroke-width="1" stroke-linejoin="round" transform="rotate(22.5 50 50)"/></svg>
+  <span class="logo-badge lg sp-logo"><img src="assets/images/logo.png" alt=""></span></div>
+  <div class="sp-title">ISRA CHARITY</div><div class="sp-sub">Management System</div><div class="sp-bar"><i></i></div></div></div>
+<div id="prog" aria-hidden="true"><i></i></div>
 
 <!-- ============ LOGIN (cinematic camera-style) ============ -->
 <section id="loginView" class="login-stage">
   <div class="login-bg"></div>
+  <div class="deco" id="loginDeco"></div>
+  <div class="bismillah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
   <div class="login-watermark"><img src="assets/images/logo.png" alt=""></div>
   <div class="login-vignette"></div>
   <div class="hud hud-tl">ISRA ISLAMIC FOUNDATION</div>
@@ -89,24 +108,25 @@
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" integrity="sha384-hJnF5AwidE18GSWTAGHv3ByzzvfNZ1Tcx5y1UUV3WkauuMCEzBJBMSwSt/PUPXnM" crossorigin="anonymous"></script>
-<script src="assets/js/config.js"></script>
-<script src="assets/js/api.js"></script>
-<script src="assets/js/auth.js"></script>
-<script src="assets/js/app.js"></script>
-<script src="assets/js/dashboard.js"></script>
-<script src="assets/js/beneficiaries.js"></script>
-<script src="assets/js/assistance.js"></script>
-<script src="assets/js/funds.js"></script>
-<script src="assets/js/cash.js"></script>
-<script src="assets/js/vouchers.js"></script>
-<script src="assets/js/approvals.js"></script>
-<script src="assets/js/reconcile.js"></script>
-<script src="assets/js/reports.js"></script>
-<script src="assets/js/audit.js"></script>
-<script src="assets/js/settings.js"></script>
-<script src="assets/js/users.js"></script>
-<script src="assets/js/boot.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" integrity="sha384-hJnF5AwidE18GSWTAGHv3ByzzvfNZ1Tcx5y1UUV3WkauuMCEzBJBMSwSt/PUPXnM" crossorigin="anonymous"></script>
+<script defer src="assets/js/config.js"></script>
+<script defer src="assets/js/api.js"></script>
+<script defer src="assets/js/auth.js"></script>
+<script defer src="assets/js/app.js"></script>
+<script defer src="assets/js/dashboard.js"></script>
+<script defer src="assets/js/beneficiaries.js"></script>
+<script defer src="assets/js/assistance.js"></script>
+<script defer src="assets/js/funds.js"></script>
+<script defer src="assets/js/cash.js"></script>
+<script defer src="assets/js/vouchers.js"></script>
+<script defer src="assets/js/approvals.js"></script>
+<script defer src="assets/js/reconcile.js"></script>
+<script defer src="assets/js/reports.js"></script>
+<script defer src="assets/js/audit.js"></script>
+<script defer src="assets/js/settings.js"></script>
+<script defer src="assets/js/users.js"></script>
+<script defer src="assets/js/theme.js"></script>
+<script defer src="assets/js/boot.js"></script>
 </body>
 </html>
