@@ -77,10 +77,8 @@ App.register('vouchers', (() => {
     addVoucher(null, rows[0].Remaining_To_Submit, rows[0].Paid_By_Custodian, rows);
   }
   async function openFile(id) {
-    const w = window.open('', '_blank');
-    try { const d = await API.call('vouchers.getFile', { Voucher_ID: id }); const bytes = Uint8Array.from(atob(d.base64), c => c.charCodeAt(0));
-      const url = URL.createObjectURL(new Blob([bytes], { type: d.mimeType })); if (w) w.location = url; else UI.toast('Allow pop-ups to open documents.', 'err');
-    } catch (e) { if (w) w.close(); UI.toast(e.message, 'err'); }
+    try { UI.viewFile(await API.call('vouchers.getFile', { Voucher_ID: id })); }      // opens inside the app: works on phones and in the APK
+    catch (e) { UI.toast(e.message, 'err'); }
   }
   function show() {
     $('#paneA').classList.toggle('d-none', tab !== 'awaiting'); $('#paneB').classList.toggle('d-none', tab !== 'list');

@@ -154,11 +154,9 @@ App.register('beneficiaries', (() => {
     };
     $('#docList', m.el).onclick = async e => {
       const btn = e.target.closest('button[data-f]'); if (!btn) return;
-      const w = window.open('', '_blank'); btn.disabled = true;                 // open first so the pop-up is not blocked
-      try { const d = await API.call('beneficiaries.getDocument', { Beneficiary_ID: id, fileId: btn.dataset.f });
-        const bytes = Uint8Array.from(atob(d.base64), c => c.charCodeAt(0));
-        const url = URL.createObjectURL(new Blob([bytes], { type: d.mimeType })); if (w) w.location = url; else UI.toast('Allow pop-ups to open documents.', 'err');
-      } catch (err) { if (w) w.close(); UI.toast(err.message, 'err'); } finally { btn.disabled = false; }
+      btn.disabled = true;
+      try { UI.viewFile(await API.call('beneficiaries.getDocument', { Beneficiary_ID: id, fileId: btn.dataset.f })); }     // opens inside the app: works on phones and in the APK
+      catch (err) { UI.toast(err.message, 'err'); } finally { btn.disabled = false; }
     };
     const up = $('#dUpload', m.el);
     if (up) up.onclick = async () => {

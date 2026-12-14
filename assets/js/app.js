@@ -164,14 +164,20 @@ const App = {
     const v = $('#view'); v.classList.remove('focus-in'); void v.offsetWidth; v.classList.add('focus-in');
     if (App.current && App.views[App.current] && App.views[App.current].destroy) App.views[App.current].destroy();
     App.current = nav.id;
-    const def = App.views[nav.id];
-    if (def) { v.innerHTML = ''; try { await def.render(v); } catch (e) { App.handleError(e, v); } }
+    const now = Date.now(); App.rapidUntil = (now - (App.lastNavAt || 0) < 2500) ? now + 4000 : (App.rapidUntil || 0); App.lastNavAt = now;   // tapping through screens quickly?
+    const def = App.views[nav.id], my = (App.navSeq = (App.navSeq || 0) + 1);
+    if (def) {
+      // every visit gets its OWN container: a slow, older screen can no longer paint over the screen you moved to
+      const holder = document.createElement('div'); v.replaceChildren(holder);
+      try { await def.render(holder); } catch (e) { if (my === App.navSeq) App.handleError(e, holder); }      // errors from a screen you already left are ignored
+    }
     else v.innerHTML = `<div class="card soon-card"><div class="big"><i data-lucide="${nav.icon}"></i></div><h3 style="font-size:20px;color:var(--navy)">${esc(nav.label)}</h3>
       <p class="muted">This module is built in <b>Phase ${nav.soon}</b>.</p>${nav.todo ? '<ul>' + nav.todo.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}</div>`;
     icons(); window.scrollTo({ top: 0 });
   },
 
   handleError(e, container) {
+    if (e instanceof TypeError && Date.now() < (App.rapidUntil || 0)) { console.warn('Ignored: a screen you already left finished loading.', e.message); return; }
     if (e.code === 'UNAUTHORIZED') { App.logout('Your session has expired. Please sign in again.'); return; }
     if (container) container.innerHTML = `<div class="card"><div class="form-error">${esc(e.message || 'Something went wrong.')}</div></div>`;
     else UI.toast(e.message || 'Something went wrong.', 'err');
