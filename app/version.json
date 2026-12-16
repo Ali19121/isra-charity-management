@@ -1,8 +1,8 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5",
+  "versionCode": 7,
+  "versionName": "1.5.1",
   "url": "ISRA-Charity.apk",
-  "sha256": "7face1457ad03f4f69714a7851ca57c2c244dbcd9aa97099a6a21a38d9865800",
+  "sha256": "6f995728adadab38dfb573a742299621f79c551f522e8969646721135f85a8b6",
   "force": false,
-  "notes": "Pehla auto-update wala version. Behtar design aur zyada smooth chalna."
+  "notes": "Update ka tareeqa safe kiya gaya, Play Protect ka masla door kiya."
 }
